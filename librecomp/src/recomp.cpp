@@ -21,7 +21,6 @@
 #include "xxHash/xxh3.h"
 #include "ultramodern/ultramodern.hpp"
 #include "ultramodern/error_handling.hpp"
-#include "ultramodern/save.hpp"
 #include "librecomp/addresses.hpp"
 #include "librecomp/mods.hpp"
 #include "recompiler/live_recompiler.h"
@@ -58,6 +57,8 @@ std::unordered_map<std::u8string, recomp::GameEntry> game_roms {};
 std::unique_ptr<recomp::mods::ModContext> mod_context = std::make_unique<recomp::mods::ModContext>();
 // The project's version.
 recomp::Version project_version;
+// The current game's save type.
+recomp::SaveType save_type = recomp::SaveType::None;
 
 std::u8string recomp::GameEntry::stored_filename() const {
     return game_id + u8".z64";
@@ -749,8 +750,8 @@ bool wait_for_game_started(uint8_t* rdram, recomp_context* context) {
 
                 recomp::init_heap(rdram, recomp::mod_rdram_start + mod_ram_used);
 
-                ultramodern::set_save_type(game_entry.save_type);
-                ultramodern::init_saving(rdram, recomp::current_game_id());
+                save_type = game_entry.save_type;
+                ultramodern::init_saving(rdram);
 
                 try {
                     game_entry.entrypoint(rdram, context);
