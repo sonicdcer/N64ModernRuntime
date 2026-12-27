@@ -1,7 +1,6 @@
 #include "recomp.h"
 #include "librecomp/game.hpp"
 
-#include <ultramodern/save.hpp>
 #include <ultramodern/ultra64.h>
 
 constexpr int eeprom_block_size = 8;
